@@ -1,6 +1,7 @@
 require("dotenv").config();
 const express = require("express");
 const axios = require("axios");
+const stringRoutes = require("./routes/stringRoutes");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
@@ -8,6 +9,7 @@ console.log(`Using port: ${PORT}`);
 
 //Middleware
 app.use(express.json());
+app.use(express.urlencoded({ extended: true }));
 
 // cors headers
 app.use((req, res, next) => {
@@ -73,7 +75,10 @@ async function fetchCatFact() {
   }
 }
 
-// edpoint
+// String analysis routes
+app.use("/", stringRoutes);
+
+// Profile endpoint (keeping original functionality)
 app.get("/me", rateLimiter, async (req, res) => {
   try {
     const catFact = await fetchCatFact();
@@ -107,9 +112,16 @@ app.get("/me", rateLimiter, async (req, res) => {
 app.get("/", (req, res) => {
   res.json({
     status: "ok",
-    message: "Backend API task - Stage 0",
+    message: "String Analysis API - HNG Stage 0",
     endpoints: {
       profile: "/me",
+      string_analysis: {
+        create_string: "POST /strings",
+        get_string: "GET /strings/{string_value}",
+        get_all_strings: "GET /strings",
+        natural_language_filter: "GET /strings/filter-by-natural-language",
+        delete_string: "DELETE /strings/{string_value}"
+      }
     },
   });
 });
